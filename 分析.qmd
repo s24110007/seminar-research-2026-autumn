@@ -4,13 +4,14 @@ format: html
 ---
 
 ```{r}
+#| warning: false
 library(tidyverse)
 library(lubridate)
 library(readr)
 
 # CSVを読み込む
 raw <- read.csv(
-  file.choose(),
+  "h-mon-a (1).csv",
   header = FALSE,
   fileEncoding = "CP932",
   check.names = FALSE,
@@ -104,5 +105,319 @@ df %>%
     y = "前年比（%）"
   ) +
   theme_minimal()
+```
+
+```{r}
+library(tidyverse)
+library(readxl)
+library(lubridate)
+
+# CPIデータの読み込み
+cpi_raw <- read_excel(
+  "CPI.xlsx",
+  skip = 10
+)
+
+# 必要なデータを抽出
+cpi <- cpi_raw %>%
+  filter(
+    `地域（2020年基準）` == "全国"
+  ) %>%
+  mutate(
+    時間コード = as.character(`時間軸（年・月） コード`)
+  ) %>%
+  # 月次データだけを抽出
+  filter(
+    str_sub(時間コード, 5, 6) == "00",
+    str_sub(時間コード, 7, 8) %in% sprintf("%02d", 1:12),
+    str_sub(時間コード, 9, 10) == str_sub(時間コード, 7, 8)
+  ) %>%
+  mutate(
+    年月 = as.Date(
+      as.numeric(`時間軸（年・月）`),
+      origin = "1899-12-30"
+    ),
+    項目 = str_remove(
+      `2020年基準品目`,
+      "^\\d+\\s*"
+    ),
+    指数 = as.numeric(指数)
+  ) %>%
+  select(年月, 項目, 指数) %>%
+  arrange(年月, 項目)
+
+# データの確認
+head(cpi)
+```
+```{r}
+# 家計調査の項目名とCPIの項目名を対応させる
+df2 <- df %>%
+  mutate(
+    CPI項目 = recode(
+      項目,
+      "消費支出" = "総合",
+      "食料" = "食料",
+      "外食" = "外食",
+      "光熱・水道" = "光熱・水道",
+      "被服及び履物" = "被服及び履物",
+      "教養娯楽" = "教養娯楽"
+    )
+  ) %>%
+  left_join(
+    cpi %>% rename(CPI項目 = 項目),
+    by = c("年月", "CPI項目")
+  )
+
+head(df2)
+```
+
+```{r}
+# 最初の月を100として指数化
+df_plot <- df2 %>%
+  group_by(項目) %>%
+  arrange(年月, .by_group = TRUE) %>%
+  mutate(
+    支出指数 = 支出 / first(支出) * 100,
+    CPI指数 = 指数 / first(指数) * 100
+  ) %>%
+  ungroup()
+
+# グラフ作成
+df_plot %>%
+  select(年月, 項目, 支出指数, CPI指数) %>%
+  pivot_longer(
+    cols = c(支出指数, CPI指数),
+    names_to = "種類",
+    values_to = "値"
+  ) %>%
+  ggplot(aes(x = 年月, y = 値, color = 種類)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~項目, scales = "free_y") +
+  labs(
+    title = "物価指数と家計支出額の推移",
+    subtitle = "各系列の最初の月を100として指数化",
+    x = "年月",
+    y = "指数（最初の月 = 100）",
+    color = "系列"
+  ) +
+  scale_color_manual(
+    values = c(
+      "支出指数" = "blue",
+      "CPI指数" = "red"
+    ),
+    labels = c(
+      "支出指数" = "家計支出額",
+      "CPI指数" = "消費者物価指数"
+    )
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "bottom",
+    plot.title = element_text(face = "bold")
+  )
+```
+### 1.CPIと家計支出額の推移
+外食、消費支出、食料分野ではCPIと支出額がともに上昇しており
+
+光熱水道、教養娯楽では支出額の季節変動が大きく、物価以外の要因があると考えられる
+
+被服ではCPIの上昇に反して支出額が減少傾向にある
+
+
+```{r}
+df_yoy <- df2 %>%
+  group_by(項目) %>%
+  arrange(年月, .by_group = TRUE) %>%
+  mutate(
+    支出前年比 = (支出 / lag(支出, 12) - 1) * 100,
+    CPI前年比 = (指数 / lag(指数, 12) - 1) * 100
+  ) %>%
+  ungroup()
+
+# グラフ作成
+df_yoy %>%
+  select(年月, 項目, 支出前年比, CPI前年比) %>%
+  pivot_longer(
+    cols = c(支出前年比, CPI前年比),
+    names_to = "種類",
+    values_to = "変化率"
+  ) %>%
+  ggplot(aes(x = 年月, y = 変化率, color = 種類)) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  facet_wrap(~項目, scales = "free_y") +
+  labs(
+    title = "物価上昇率と家計支出額の前年比推移",
+    x = "年月",
+    y = "前年同月比（％）",
+    color = "系列"
+  ) +
+  scale_color_manual(
+    values = c(
+      "支出前年比" = "blue",
+      "CPI前年比" = "red"
+    ),
+    labels = c(
+      "支出前年比" = "家計支出額",
+      "CPI前年比" = "消費者物価指数"
+    )
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+
+
+
+
+```{r}
+ggplot(
+  df_yoy,
+  aes(x = CPI前年比, y = 支出前年比)
+) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(
+    method = "lm",
+    se = TRUE,
+    color = "red"
+  ) +
+  facet_wrap(~項目, scales = "free") +
+  labs(
+    title = "物価上昇率と家計支出額の関係",
+    x = "CPI前年同月比（％）",
+    y = "家計支出額の前年同月比（％）"
+  ) +
+  theme_minimal()
+```
+
+### 2. 物価上昇率と家計支出額の関係から分かること
+強い正の関係(物価上昇率が高い時期ほど支出額の増加率も高い傾向)となっているのは光熱水道、食料である
+
+教養娯楽、被服は物価上昇率との関係はほとんど見られない
+
+
+
+```{r}
+library(tidyverse)
+
+# 費目ごとの相関係数を計算
+cor_result <- df_yoy %>%
+  group_by(項目) %>%
+  summarise(
+    相関係数 = cor(
+      CPI前年比,
+      支出前年比,
+      use = "complete.obs",
+      method = "pearson"
+    ),
+    データ数 = sum(
+      complete.cases(CPI前年比, 支出前年比)
+    ),
+    .groups = "drop"
+  )
+
+# 結果を表示
+print(cor_result)
+
+cor_test_result <- df_yoy %>%
+  group_by(項目) %>%
+  group_modify(~ {
+    dat <- .x %>%
+      filter(
+        is.finite(CPI前年比),
+        is.finite(支出前年比)
+      )
+
+    test <- cor.test(
+      dat$CPI前年比,
+      dat$支出前年比,
+      method = "pearson"
+    )
+
+    tibble(
+      相関係数 = unname(test$estimate),
+      p値 = test$p.value,
+      データ数 = nrow(dat)
+    )
+  }) %>%
+  ungroup() %>%
+  mutate(
+    有意性 = case_when(
+      p値 < 0.01 ~ "***",
+      p値 < 0.05 ~ "**",
+      p値 < 0.10 ~ "*",
+      TRUE ~ "有意ではない"
+    )
+  )
+
+print(cor_test_result)
+```
+```{r}
+#| message: false
+#| warning: false
+library(broom)
+
+# 費目ごとに回帰分析
+reg_result <- df_yoy %>%
+  group_by(項目) %>%
+  group_modify(~ {
+    dat <- .x %>%
+      filter(
+        is.finite(CPI前年比),
+        is.finite(支出前年比)
+      )
+
+    model <- lm(
+      支出前年比 ~ CPI前年比,
+      data = dat
+    )
+
+    tidy_result <- tidy(model)
+    model_result <- glance(model)
+
+    tibble(
+      回帰係数 = tidy_result$estimate[2],
+      p値 = tidy_result$p.value[2],
+      決定係数_R2 = model_result$r.squared,
+      調整済み_R2 = model_result$adj.r.squared,
+      データ数 = nrow(dat)
+    )
+  }) %>%
+  ungroup()
+
+print(reg_result)
+```
+
+```{r}
+reg_result <- reg_result %>%
+  mutate(
+    有意性 = case_when(
+      p値 < 0.01 ~ "***",
+      p値 < 0.05 ~ "**",
+      p値 < 0.10 ~ "*",
+      TRUE ~ "有意ではない"
+    )
+  )
+
+print(reg_result)
+```
+
+```{r}
+final_result <- cor_test_result %>%
+  select(項目, 相関係数, データ数) %>%
+  left_join(
+    reg_result %>%
+      select(
+        項目,
+        回帰係数,
+        p値,
+        決定係数_R2,
+        調整済み_R2,
+        有意性
+      ),
+    by = "項目"
+  )
+
+print(final_result)
 ```
 
