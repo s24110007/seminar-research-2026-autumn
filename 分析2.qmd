@@ -1,0 +1,359 @@
+---
+title: "分析2"
+format: html
+---
+
+```{r}
+df2 <- readRDS("df_clean2.rds")
+df_yoy <- readRDS("dfyoy.rds")
+```
+
+## 月別要因を考慮した分析
+```{r}
+library(tidyverse)
+library(lubridate)
+library(lmtest)
+library(sandwich)
+library(broom)
+
+# 月別変数を追加
+df_yoy <- df_yoy %>%
+  mutate(
+    月 = factor(
+      month(年月),
+      levels = 1:12,
+      labels = paste0(1:12, "月")
+    )
+  )
+
+# 月別要因を考慮しないモデル
+model1 <- lm(
+  支出前年比 ~ CPI前年比,
+  data = df_yoy %>% filter(項目 == "食料")
+)
+
+# 月別要因を考慮するモデル
+model2 <- lm(
+  支出前年比 ~ CPI前年比 + 月,
+  data = df_yoy %>% filter(項目 == "食料")
+)
+
+# 費目別に重回帰分析
+season_result <- df_yoy %>%
+  group_by(項目) %>%
+  group_modify(~ {
+
+    model <- lm(
+      支出前年比 ~ CPI前年比 + 月,
+      data = .x
+    )
+
+    result <- tidy(model)
+    model_info <- glance(model)
+
+    tibble(
+      回帰係数 = result$estimate[
+        result$term == "CPI前年比"
+      ],
+      p値 = result$p.value[
+        result$term == "CPI前年比"
+      ],
+      決定係数 = model_info$r.squared,
+      調整済みR2 = model_info$adj.r.squared,
+      データ数 = nrow(model$model)
+    )
+  }) %>%
+  ungroup()
+```
+```{r}
+# 月別要因なし
+model_before <- lm(
+  支出前年比 ~ CPI前年比,
+  data = df_yoy %>% filter(項目 == "食料")
+)
+
+# 月別要因あり
+model_after <- lm(
+  支出前年比 ~ CPI前年比 + 月,
+  data = df_yoy %>% filter(項目 == "食料")
+)
+
+# 比較表
+comparison <- bind_rows(
+  tidy(model_before) %>%
+    filter(term == "CPI前年比") %>%
+    mutate(モデル = "月別要因なし"),
+
+  tidy(model_after) %>%
+    filter(term == "CPI前年比") %>%
+    mutate(モデル = "月別要因あり")
+) %>%
+  select(
+    モデル,
+    回帰係数 = estimate,
+    p値 = p.value
+  )
+
+print(comparison)
+```
+## Newey-West標準誤差による検定
+```{r}
+# 食料のデータを抽出
+food <- df_yoy %>%
+  filter(
+    項目 == "食料",
+    is.finite(CPI前年比),
+    is.finite(支出前年比)
+  ) %>%
+  arrange(年月)
+
+# 月別要因を考慮した回帰
+model_food <- lm(
+  支出前年比 ~ CPI前年比 + 月,
+  data = food
+)
+
+# Newey-West標準誤差で検定
+coeftest(
+  model_food,
+  vcov. = NeweyWest(
+    model_food,
+    lag = 12,
+    prewhite = FALSE,
+    adjust = TRUE
+  )
+)
+hac_result <- df_yoy %>%
+  group_by(項目) %>%
+  group_modify(~ {
+
+    dat <- .x %>%
+      filter(
+        is.finite(CPI前年比),
+        is.finite(支出前年比)
+      ) %>%
+      arrange(年月)
+
+    model <- lm(
+      支出前年比 ~ CPI前年比 + 月,
+      data = dat
+    )
+
+    result <- coeftest(
+      model,
+      vcov. = NeweyWest(
+        model,
+        lag = 12,
+        prewhite = FALSE,
+        adjust = TRUE
+      )
+    )
+
+    tibble(
+      回帰係数 = result["CPI前年比", "Estimate"],
+      標準誤差 = result["CPI前年比", "Std. Error"],
+      t値 = result["CPI前年比", "t value"],
+      p値 = result["CPI前年比", "Pr(>|t|)"]
+    )
+  }) %>%
+  ungroup()
+
+print(hac_result)
+```
+
+## 結果
+月別要因を考慮した分析でも回帰係数とp値に大きな変化はなく、物価上昇率と家計支出額の増加率の正の関係が、単純な季節変動だけによって生じているわけではないと考えられる
+
+検定結果から、被服以外の項目は統計的に有意な生の関係が確認できる。
+
+これらは生活に必要な支出であるため、価格が上昇しても購入や使用を大幅に減らすことが難しく、物価上昇が名目支出額の増加につながっている可能性が考えられる。
+
+衣服などの支出は購入時期や購入量を調整しやすく、物価上昇が必ずしも支出額の増加に直結しない可能性がある。
+
+## 実質支出額を使った分析
+
+名目支出額が増加していても、それが実際の消費量の増加を意味するとは限らない(食品価格が10％上昇し、支出額も10％増加した場合、購入数量が変化していなければ、実質的な消費は増加していない)
+
+->CPIを使用して物価変動の影響を取り除いた実質支出額を算出
+
+\[
+実質支出額=\frac{名目支出額}{CPI}\times100
+\]
+
+```{r}
+library(tidyverse)
+library(lubridate)
+
+# 実質支出額を計算
+df_real <- df2 %>%
+  mutate(
+    実質支出額 = 支出 / 指数 * 100
+  ) %>%
+  arrange(項目, 年月)
+
+# 確認
+head(df_real)
+
+# 2000年1月を100として指数化
+df_compare <- df_real %>%
+  group_by(項目) %>%
+  arrange(年月, .by_group = TRUE) %>%
+  mutate(
+    名目指数 = 支出 / first(支出) * 100,
+    実質指数 = 実質支出額 /
+      first(実質支出額) * 100
+  ) %>%
+  ungroup()
+
+# グラフ
+df_compare %>%
+  select(年月, 項目, 名目指数, 実質指数) %>%
+  pivot_longer(
+    cols = c(名目指数, 実質指数),
+    names_to = "種類",
+    values_to = "指数"
+  ) %>%
+  ggplot(aes(x = 年月, y = 指数, color = 種類)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~項目, scales = "free_y") +
+  scale_color_manual(
+    values = c(
+      "名目指数" = "blue",
+      "実質指数" = "red"
+    ),
+    labels = c(
+      "名目指数" = "名目支出額",
+      "実質指数" = "実質支出額"
+    )
+  ) +
+  labs(
+    title = "名目支出額と実質支出額の推移",
+    subtitle = "2000年1月を100として指数化",
+    x = "年月",
+    y = "指数",
+    color = "系列"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "bottom"
+  )
+```
+
+```{r}
+df_real <- df_real %>%
+  group_by(項目) %>%
+  arrange(年月, .by_group = TRUE) %>%
+  mutate(
+    実質支出前年比 =
+      (実質支出額 / lag(実質支出額, 12) - 1) * 100
+  ) %>%
+  ungroup()
+
+# グラフ
+ggplot(
+  df_real,
+  aes(x = 年月, y = 実質支出前年比)
+) +
+  geom_line(color = "blue") +
+  geom_hline(
+    yintercept = 0,
+    linetype = "dashed"
+  ) +
+  facet_wrap(~項目, scales = "free_y") +
+  labs(
+    title = "費目別の実質支出額の前年同月比",
+    x = "年月",
+    y = "実質支出額の前年比（％）"
+  ) +
+  theme_minimal()
+```
+
+```{r}
+# 実質支出前年比とCPI前年比を結合
+df_real <- df_real %>%
+  group_by(項目) %>%
+  arrange(年月, .by_group = TRUE) %>%
+  mutate(
+    CPI前年比 =
+      (指数 / lag(指数, 12) - 1) * 100
+  ) %>%
+  ungroup()
+
+# 散布図
+ggplot(
+  df_real,
+  aes(
+    x = CPI前年比,
+    y = 実質支出前年比
+  )
+) +
+  geom_point(alpha = 0.4) +
+  geom_smooth(
+    method = "lm",
+    color = "red"
+  ) +
+  facet_wrap(~項目, scales = "free") +
+  labs(
+    title = "物価上昇率と実質支出額の関係",
+    x = "CPI前年同月比（％）",
+    y = "実質支出額の前年比（％）"
+  ) +
+  theme_minimal()
+```
+
+```{r}
+library(broom)
+library(lmtest)
+library(sandwich)
+
+# 費目別に回帰分析
+real_reg <- df_real %>%
+  group_by(項目) %>%
+  group_modify(~ {
+
+    dat <- .x %>%
+      filter(
+        is.finite(CPI前年比),
+        is.finite(実質支出前年比)
+      ) %>%
+      arrange(年月)
+
+    model <- lm(
+      実質支出前年比 ~ CPI前年比,
+      data = dat
+    )
+
+    result <- coeftest(
+      model,
+      vcov. = NeweyWest(
+        model,
+        lag = 12,
+        prewhite = FALSE,
+        adjust = TRUE
+      )
+    )
+
+    tibble(
+      回帰係数 = result["CPI前年比", "Estimate"],
+      標準誤差 = result["CPI前年比", "Std. Error"],
+      t値 = result["CPI前年比", "t value"],
+      p値 = result["CPI前年比", "Pr(>|t|)"],
+      決定係数 = summary(model)$r.squared,
+      データ数 = nrow(dat)
+    )
+  }) %>%
+  ungroup()
+
+print(real_reg)
+```
+
+## 結果
+食料と光熱・水道は生活に必要な支出だが、名目支出額と実質支出額の間に差が生じている。物価上昇によって家計が支払う金額は増加しているものの、実質的な消費が同じように増加しているわけではない
+
+実質支出額の前年同月比について、外食や教養娯楽に2020年前後で変動があること、食料が0％付近を中心に変動しており、長期的に大きな実質支出の増加が続いているわけではないことなどを踏まえると、物価上昇だけでなく新型コロナウイルス感染症による生活様式や消費行動の変化も実質支出額に影響している可能性が考えられる
+
+回帰分析の結果から食料の実質支出と物価上昇には統計的に有意な負の相関があり物価上昇によって食料への実質的な支出が抑制されている可能性が考えられる。
+
+その他は統計的に有意ではない
+
+物価上昇は名目支出額を増加させる一方で、実質的な支出には異なる影響を与えている可能性が考えられる

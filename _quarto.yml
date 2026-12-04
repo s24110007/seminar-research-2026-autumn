@@ -14,8 +14,9 @@ book:
     - 01_研究概要.qmd
     - 02_データ.qmd
     - 分析.qmd
-    - 04_結果と考察.qmd
-    - 05_まとめ.qmd
+    - 分析2.qmd
+    - 考察.qmd
+    - 参考.qmd
 
 bibliography: ref/references.bib
 

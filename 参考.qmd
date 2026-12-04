@@ -1,0 +1,13 @@
+---
+title: "参考"
+format: html
+---
+
+### 参考
+
+[CiNii Reseach](https://cir.nii.ac.jp/crid/1390578514749841792?utm_source=chatgpt.com)
+
+[e-stat](https://www.e-stat.go.jp/)
+
+### 協力
+[chat gpt](https://chatgpt.com/)
