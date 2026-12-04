@@ -9,6 +9,7 @@ df_yoy <- readRDS("dfyoy.rds")
 ```
 
 ## 月別要因を考慮した分析
+![](スクリーンショット 2026-12-04 143328.png)
 ```{r}
 #| warning: false
 library(tidyverse)
