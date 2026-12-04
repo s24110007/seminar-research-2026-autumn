@@ -14,7 +14,7 @@
     "href": "index.html#本編",
     "title": "物価上昇と日本の家計の消費支出に関する研究",
     "section": "本編",
-    "text": "本編\n\n研究概要\nデータ\n分析手法\n結果と考察\nまとめ",
+    "text": "本編\n\n研究概要\nデータ\n分析\n分析2\n結果と考察\n参考",
     "crumbs": [
       "目次"
     ]
@@ -70,11 +70,21 @@
     ]
   },
   {
+    "objectID": "01_研究概要.html#先行研究について",
+    "href": "01_研究概要.html#先行研究について",
+    "title": "1  研究概要",
+    "section": "1.6 先行研究について",
+    "text": "1.6 先行研究について\n小嶋ほか（2018）は、食料価格上昇局面における家計消費とエンゲル係数の変化について所得階層別に分析し、物価上昇に対する家計の対応が所得階層によって異なることを示した。特に低所得層では、食料価格上昇に対する家計の吸収余力が小さく、消費行動への影響が大きいことが示されている。\n朏島（2021）は、2000～2018年の49都市の家計消費データを用い、QUAIDSモデルによって食料価格上昇とエンゲル係数の関係を分析した。その結果、2013年以降の食料価格上昇はエンゲル係数を最大1.91ポイント上昇させ、実質家計消費の減少および生計費指数の上昇にもつながったことが示された。\nまた、Jinnai etal.（2021）は、実際の物価ではなく家計のインフレ期待に着目し、家計のインフレ期待と消費行動の関係を分析した。その結果、インフレ期待の上昇は一般に現在消費の増加につながる一方、食品・エネルギー価格の変動に伴うインフレ期待の変化については、消費への影響が小さいことを示した。\nこれらを踏まえて、 ・所得階層別の違いだけでなく、食料・外食・娯楽など、どの支出項目で影響が大きいのかを比較する ・食料だけでなく複数の支出項目を比較し、食料以外の消費にも変化が現れているかを調べる。 という方向で独自の分析を行う",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>研究概要</span>"
+    ]
+  },
+  {
     "objectID": "01_研究概要.html#分析方法",
     "href": "01_研究概要.html#分析方法",
     "title": "1  研究概要",
-    "section": "1.6 分析方法",
-    "text": "1.6 分析方法\n時系列比較",
+    "section": "1.7 分析方法",
+    "text": "1.7 分析方法\n時系列比較、回帰分析",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>研究概要</span>"
     ]
@@ -94,17 +104,7 @@
     "href": "02_データ.html#データの出典",
     "title": "2  データ",
     "section": "",
-    "text": "表 2.1: データの出典\n\n\n\n\n\n\n\n\n\n項目\n内容\n\n\n\n\n利用データ\n東京都シェアサイクル事業オープンデータ（※実際の出典に置き換えてください）\n\n\n気象データ\n気象庁 過去の気象データ検索（※実際の出典に置き換えてください）\n\n\n取得日\n2025年○月○日\n\n\n前処理スクリプト\nsrc/generate_data.R",
-    "crumbs": [
-      "<span class='chapter-number'>2</span>  <span class='chapter-title'>データ</span>"
-    ]
-  },
-  {
-    "objectID": "02_データ.html#データの準備",
-    "href": "02_データ.html#データの準備",
-    "title": "2  データ",
-    "section": "2.2 データの準備",
-    "text": "2.2 データの準備",
+    "text": "表 2.1: データの出典\n\n\n\n\n\n項目\n内容\n\n\n\n\n利用データ\n　e-stat 家計調査　二人以上世帯の月別消費支出額\n\n\n物価データ\ne-stat CPI 全国・2020年基準の月別物価指数\n\n\n取得日\n2026年11月9日",
     "crumbs": [
       "<span class='chapter-number'>2</span>  <span class='chapter-title'>データ</span>"
     ]
@@ -113,58 +113,8 @@
     "objectID": "02_データ.html#データ概要",
     "href": "02_データ.html#データ概要",
     "title": "2  データ",
-    "section": "2.3 データ概要",
-    "text": "2.3 データ概要\n本研究では、東京都内のシェアサイクル利用数と気象データを組み合わせた合成データセットを使用する。\n\n\n\n表 2.2: データセットの概要\n\n\n\n\n\n項目\n内容\n\n\n\n\n対象期間\n2024年1月1日 〜 2024年12月31日（365日間）\n\n\n時間粒度\n1時間単位\n\n\nレコード数\n8,760件（365日 × 24時間）\n\n\n目的変数\n1時間あたりの利用数（count）\n\n\n説明変数\n気温、湿度、風速、降雨有無、曜日、時間帯\n\n\n\n\n\n\n\n変数一覧\n\n\n\n表 2.3: 変数一覧\n\n\n\n\n\n変数名\n型\n説明\n単位\n\n\n\n\ndate\nDate\n日付\n-\n\n\nhour\ninteger\n時間帯（0–23）\n時\n\n\ntemperature\nnumeric\n気温\n°C\n\n\nhumidity\nnumeric\n相対湿度\n%\n\n\nwind_speed\nnumeric\n風速\nm/s\n\n\nis_rain\ninteger\n降雨フラグ（0/1）\n-\n\n\ncount\ninteger\n利用数（目的変数）\n台",
-    "crumbs": [
-      "<span class='chapter-number'>2</span>  <span class='chapter-title'>データ</span>"
-    ]
-  },
-  {
-    "objectID": "02_データ.html#基本統計量",
-    "href": "02_データ.html#基本統計量",
-    "title": "2  データ",
-    "section": "2.4 基本統計量",
-    "text": "2.4 基本統計量\n\n\n\n\n表 2.4: 基本統計量\n\n\n\n\n\n\n変数\n平均\n標準偏差\n最小\n中央値\n最大\n\n\n\n\ntemperature\n15.0\n9.0\n-6.1\n15.1\n36.0\n\n\nhumidity\n60.0\n13.4\n20.0\n60.0\n100.0\n\n\nwind_speed\n2.5\n1.8\n0.0\n2.1\n15.3\n\n\ncount\n63.8\n54.0\n0.0\n48.0\n277.0",
-    "crumbs": [
-      "<span class='chapter-number'>2</span>  <span class='chapter-title'>データ</span>"
-    ]
-  },
-  {
-    "objectID": "02_データ.html#時系列の可視化",
-    "href": "02_データ.html#時系列の可視化",
-    "title": "2  データ",
-    "section": "2.5 時系列の可視化",
-    "text": "2.5 時系列の可視化\n図 2.1 は日別の平均利用数の推移を示す。夏季に利用数が増加し、冬季に減少する季節パターンが確認できる。\n\n\n\n\n\n\n\n\n図 2.1: 日別平均利用数の推移",
-    "crumbs": [
-      "<span class='chapter-number'>2</span>  <span class='chapter-title'>データ</span>"
-    ]
-  },
-  {
-    "objectID": "02_データ.html#気象データとの関係",
-    "href": "02_データ.html#気象データとの関係",
-    "title": "2  データ",
-    "section": "2.6 気象データとの関係",
-    "text": "2.6 気象データとの関係\n図 2.2 は気温と利用数の関係を示す散布図である。気温が高いほど利用数が増加する正の相関が認められる。\n\n\n\n\n\n\n\n\n図 2.2: 気温と利用数の関係",
-    "crumbs": [
-      "<span class='chapter-number'>2</span>  <span class='chapter-title'>データ</span>"
-    ]
-  },
-  {
-    "objectID": "02_データ.html#曜日時間帯パターン",
-    "href": "02_データ.html#曜日時間帯パターン",
-    "title": "2  データ",
-    "section": "2.7 曜日・時間帯パターン",
-    "text": "2.7 曜日・時間帯パターン\n\n時間帯別曜日別\n\n\n\n\n\n\n\n\n\n\n図 2.3: 時間帯別の平均利用数\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n図 2.4: 曜日別の平均利用数",
-    "crumbs": [
-      "<span class='chapter-number'>2</span>  <span class='chapter-title'>データ</span>"
-    ]
-  },
-  {
-    "objectID": "02_データ.html#前処理パイプライン",
-    "href": "02_データ.html#前処理パイプライン",
-    "title": "2  データ",
-    "section": "2.8 前処理パイプライン",
-    "text": "2.8 前処理パイプライン\n\n\n\n\n\n\nflowchart LR\n    A[元データ取得] --&gt; B[欠損値処理]\n    B --&gt; C[特徴量生成]\n    C --&gt; D[時間帯・曜日&lt;br&gt;ダミー変数化]\n    D --&gt; E[訓練/テスト分割]\n    E --&gt; F[モデル入力]\n\n\n\n\n図 2.5: データ前処理パイプライン",
+    "section": "2.2 データ概要",
+    "text": "2.2 データ概要\n本研究では、総務省統計局の「消費者物価指数（CPI）」と「家計調査」を取得、月単位で結合して使用した。\n\n\n\n表 2.2: データセットの概要\n\n\n\n\n\n項目\n内容\n\n\n\n\n対象期間\n2000年1月～2026年8月（取得データの範囲）\n\n\n時間粒度\n月単位\n\n\n目的変数\n各費目の月別支出額\n\n\n説明変数\n消費支出 食料 外食 光熱・水道 被服及び履物 教養娯楽",
     "crumbs": [
       "<span class='chapter-number'>2</span>  <span class='chapter-title'>データ</span>"
     ]
@@ -174,129 +124,139 @@
     "href": "分析.html",
     "title": "3  分析",
     "section": "",
-    "text": "Rows: 1,920\nColumns: 3\n$ 年月 &lt;date&gt; 2000-01-01, 2000-01-01, 2000-01-01, 2000-01-01, 2000-01-01, 2000…\n$ 項目 &lt;chr&gt; \"光熱・水道\", \"外食\", \"教養娯楽\", \"消費支出\", \"被服及び履物\", \"食料\", \"光熱・水道\", \"外食\", \"教養…\n$ 支出 &lt;dbl&gt; 24956, 15955, 31681, 309621, 19602, 73580, 25678, 12673, 29737, 2…\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nWarning: Removed 12 rows containing missing values or values outside the scale range\n(`geom_line()`).\n\n\n\n\n\n\n\n\n\n\n\n\n  \n\n\n\n\n\n\n  \n\n\n\n\n\n\n\n\n\n\n\n\n\n1.CPIと家計支出額の推移\n外食、消費支出、食料分野ではCPIと支出額がともに上昇しており\n光熱水道、教養娯楽では支出額の季節変動が大きく、物価以外の要因があると考えられる\n被服ではCPIの上昇に反して支出額が減少傾向にある\n\n\nWarning: Removed 144 rows containing missing values or values outside the scale range\n(`geom_line()`).\n\n\n\n\n\n\n\n\n\n\n\n`geom_smooth()` using formula = 'y ~ x'\n\n\nWarning: Removed 72 rows containing non-finite outside the scale range\n(`stat_smooth()`).\n\n\nWarning: Removed 72 rows containing missing values or values outside the scale range\n(`geom_point()`).\n\n\n\n\n\n\n\n\n\n\n\n2. 物価上昇率と家計支出額の関係から分かること\n強い正の関係(物価上昇率が高い時期ほど支出額の増加率も高い傾向)となっているのは光熱水道、食料である\n教養娯楽、被服は物価上昇率との関係はほとんど見られない\n\n\n# A tibble: 6 × 3\n  項目         相関係数 データ数\n  &lt;chr&gt;           &lt;dbl&gt;    &lt;int&gt;\n1 光熱・水道     0.721       308\n2 外食           0.276       308\n3 教養娯楽       0.231       308\n4 消費支出       0.346       308\n5 被服及び履物   0.0949      308\n6 食料           0.690       308\n\n\n# A tibble: 6 × 5\n  項目         相関係数      p値 データ数 有意性\n  &lt;chr&gt;           &lt;dbl&gt;    &lt;dbl&gt;    &lt;int&gt; &lt;chr&gt; \n1 光熱・水道     0.721  1.28e-50      308 ***   \n2 外食           0.276  9.01e- 7      308 ***   \n3 教養娯楽       0.231  4.26e- 5      308 ***   \n4 消費支出       0.346  4.55e-10      308 ***   \n5 被服及び履物   0.0949 9.65e- 2      308 *     \n6 食料           0.690  8.65e-45      308 ***   \n\n\n\n\n# A tibble: 6 × 6\n  項目         回帰係数      p値 決定係数_R2 調整済み_R2 データ数\n  &lt;chr&gt;           &lt;dbl&gt;    &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;    &lt;int&gt;\n1 光熱・水道      0.874 1.28e-50     0.519       0.518        308\n2 外食            2.15  9.01e- 7     0.0759      0.0729       308\n3 教養娯楽        0.702 4.26e- 5     0.0534      0.0503       308\n4 消費支出        0.839 4.55e-10     0.119       0.117        308\n5 被服及び履物    0.601 9.65e- 2     0.00900     0.00576      308\n6 食料            0.749 8.65e-45     0.476       0.474        308\n\n\n\n\n# A tibble: 6 × 7\n  項目         回帰係数      p値 決定係数_R2 調整済み_R2 データ数 有意性\n  &lt;chr&gt;           &lt;dbl&gt;    &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;    &lt;int&gt; &lt;chr&gt; \n1 光熱・水道      0.874 1.28e-50     0.519       0.518        308 ***   \n2 外食            2.15  9.01e- 7     0.0759      0.0729       308 ***   \n3 教養娯楽        0.702 4.26e- 5     0.0534      0.0503       308 ***   \n4 消費支出        0.839 4.55e-10     0.119       0.117        308 ***   \n5 被服及び履物    0.601 9.65e- 2     0.00900     0.00576      308 *     \n6 食料            0.749 8.65e-45     0.476       0.474        308 ***   \n\n\n\n\n# A tibble: 6 × 8\n  項目        相関係数 データ数 回帰係数      p値 決定係数_R2 調整済み_R2 有意性\n  &lt;chr&gt;          &lt;dbl&gt;    &lt;int&gt;    &lt;dbl&gt;    &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt; &lt;chr&gt; \n1 光熱・水道    0.721       308    0.874 1.28e-50     0.519       0.518   ***   \n2 外食          0.276       308    2.15  9.01e- 7     0.0759      0.0729  ***   \n3 教養娯楽      0.231       308    0.702 4.26e- 5     0.0534      0.0503  ***   \n4 消費支出      0.346       308    0.839 4.55e-10     0.119       0.117   ***   \n5 被服及び履物……   0.0949      308    0.601 9.65e- 2     0.00900     0.00576 *     \n6 食料          0.690       308    0.749 8.65e-45     0.476       0.474   ***",
+    "text": "Rows: 1,920\nColumns: 3\n$ 年月 &lt;date&gt; 2000-01-01, 2000-01-01, 2000-01-01, 2000-01-01, 2000-01-01, 2000…\n$ 項目 &lt;chr&gt; \"光熱・水道\", \"外食\", \"教養娯楽\", \"消費支出\", \"被服及び履物\", \"食料\", \"光熱・水道\", \"外食\", \"教養…\n$ 支出 &lt;dbl&gt; 24956, 15955, 31681, 309621, 19602, 73580, 25678, 12673, 29737, 2…\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nWarning: Removed 12 rows containing missing values or values outside the scale range\n(`geom_line()`).\n\n\n\n\n\n\n\n\n\n\n\n\n  \n\n\n\n\n\n\n  \n\n\n\n\n\n\n\n\n\n\n\n\n\n1.CPIと家計支出額の推移\n外食、消費支出、食料分野ではCPIと支出額がともに上昇しており\n光熱水道、教養娯楽では支出額の季節変動が大きく、物価以外の要因があると考えられる\n被服ではCPIの上昇に反して支出額が減少傾向にある\n\n\nWarning: Removed 144 rows containing missing values or values outside the scale range\n(`geom_line()`).\n\n\n\n\n\n\n\n\n\n\n\n2.物価上昇率と家計支出額の前年同月比の推移\n食料、外食では近年消費者物価指数と家計支出額の前年同月比がともに上昇する時期が見られたため、食料価格の上昇が家計の支出額に反映されている可能性がある。(外食は2020年前後には家計支出額に大きな変動が確認でき、新型コロナウイルスの流行による外食機会の減少などが影響した可能性)\n光熱・水道でも消費者物価指数と家計支出額の双方に大きな変動が見られたが、価格だけでなく季節や気温による使用量の変化にも左右されるため物価上昇だけが原因ではない可能性\n教養娯楽、被服については、物価上昇率と支出額の前年同月比が同じ方向に動く傾向は明確ではなかった\n\n\n`geom_smooth()` using formula = 'y ~ x'\n\n\nWarning: Removed 72 rows containing non-finite outside the scale range\n(`stat_smooth()`).\n\n\nWarning: Removed 72 rows containing missing values or values outside the scale range\n(`geom_point()`).\n\n\n\n\n\n\n\n\n\n\n\n3. 物価上昇率と家計支出額の関係から分かること\n強い正の関係(物価上昇率が高い時期ほど支出額の増加率も高い傾向)となっているのは光熱水道、食料である\n教養娯楽、被服は物価上昇率との関係はほとんど見られない\n\n\n# A tibble: 6 × 3\n  項目         相関係数 データ数\n  &lt;chr&gt;           &lt;dbl&gt;    &lt;int&gt;\n1 光熱・水道     0.721       308\n2 外食           0.276       308\n3 教養娯楽       0.231       308\n4 消費支出       0.346       308\n5 被服及び履物   0.0949      308\n6 食料           0.690       308\n\n\n\n\n# A tibble: 6 × 8\n  項目        相関係数 データ数 回帰係数      p値 決定係数_R2 調整済み_R2 有意性\n  &lt;chr&gt;          &lt;dbl&gt;    &lt;int&gt;    &lt;dbl&gt;    &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt; &lt;chr&gt; \n1 光熱・水道    0.721       308    0.874 1.28e-50     0.519       0.518   ***   \n2 外食          0.276       308    2.15  9.01e- 7     0.0759      0.0729  ***   \n3 教養娯楽      0.231       308    0.702 4.26e- 5     0.0534      0.0503  ***   \n4 消費支出      0.346       308    0.839 4.55e-10     0.119       0.117   ***   \n5 被服及び履物……   0.0949      308    0.601 9.65e- 2     0.00900     0.00576 *     \n6 食料          0.690       308    0.749 8.65e-45     0.476       0.474   ***",
     "crumbs": [
       "<span class='chapter-number'>3</span>  <span class='chapter-title'>分析</span>"
     ]
   },
   {
-    "objectID": "04_結果と考察.html",
-    "href": "04_結果と考察.html",
-    "title": "4  結果と考察",
+    "objectID": "分析2.html",
+    "href": "分析2.html",
+    "title": "4  分析2",
     "section": "",
-    "text": "4.1 モデル学習\n第2章と同一のデータを読み込み、訓練データ（80%）とテストデータ（20%）に分割した。線形回帰（lm）と回帰木（rpart）の2モデルを学習させた。",
+    "text": "4.1 月別要因を考慮した分析\n── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──\n✔ dplyr     1.2.1     ✔ readr     2.2.0\n✔ forcats   1.0.1     ✔ stringr   1.6.0\n✔ ggplot2   4.0.2     ✔ tibble    3.3.1\n✔ lubridate 1.9.5     ✔ tidyr     1.3.2\n✔ purrr     1.2.2     \n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\nℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors\nLoading required package: zoo\n\n\nAttaching package: 'zoo'\n\n\nThe following objects are masked from 'package:base':\n\n    as.Date, as.Date.numeric\n# A tibble: 2 × 3\n  モデル       回帰係数      p値\n  &lt;chr&gt;           &lt;dbl&gt;    &lt;dbl&gt;\n1 月別要因なし    0.749 8.65e-45\n2 月別要因あり    0.749 1.74e-43",
     "crumbs": [
-      "<span class='chapter-number'>4</span>  <span class='chapter-title'>結果と考察</span>"
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>分析2</span>"
     ]
   },
   {
-    "objectID": "04_結果と考察.html#精度比較",
-    "href": "04_結果と考察.html#精度比較",
-    "title": "4  結果と考察",
-    "section": "4.2 精度比較",
-    "text": "4.2 精度比較\n表 4.1 に各モデルのテストデータに対する精度評価結果を示す。\n\n\n\n\n表 4.1: モデル精度の比較\n\n\n\n\n\n\nモデル\nMAE\nRMSE\nR²\n\n\n\n\n線形回帰\n39.59\n48.94\n0.19\n\n\n回帰木（rpart）\n18.46\n23.25\n0.82\n\n\n\n\n\n\n\n\n回帰木は全ての指標で線形回帰を上回っており、非線形な利用パターンの捕捉に有効であることが示された。",
+    "objectID": "分析2.html#newey-west標準誤差による検定",
+    "href": "分析2.html#newey-west標準誤差による検定",
+    "title": "4  分析2",
+    "section": "4.2 Newey-West標準誤差による検定",
+    "text": "4.2 Newey-West標準誤差による検定\n\n\n\nt test of coefficients:\n\n             Estimate Std. Error t value Pr(&gt;|t|)    \n(Intercept) -0.224715   0.376947 -0.5961   0.5515    \nCPI前年比    0.749015   0.060362 12.4088   &lt;2e-16 ***\n月2月       -0.176955   0.557821 -0.3172   0.7513    \n月3月       -0.109426   0.517394 -0.2115   0.8326    \n月4月       -0.197069   0.558876 -0.3526   0.7246    \n月5月       -0.091264   0.493444 -0.1850   0.8534    \n月6月       -0.265139   0.453824 -0.5842   0.5595    \n月7月       -0.429617   0.432790 -0.9927   0.3217    \n月8月       -0.226193   0.461218 -0.4904   0.6242    \n月9月       -0.130380   0.482547 -0.2702   0.7872    \n月10月      -0.235769   0.451136 -0.5226   0.6016    \n月11月      -0.027369   0.478153 -0.0572   0.9544    \n月12月      -0.637879   0.401225 -1.5898   0.1129    \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n\n# A tibble: 6 × 5\n  項目         回帰係数 標準誤差   t値      p値\n  &lt;chr&gt;           &lt;dbl&gt;    &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;\n1 光熱・水道      0.875   0.0684 12.8  4.09e-30\n2 外食            2.16    0.921   2.35 1.96e- 2\n3 教養娯楽        0.703   0.248   2.83 4.92e- 3\n4 消費支出        0.840   0.245   3.43 7.01e- 4\n5 被服及び履物    0.605   0.396   1.53 1.28e- 1\n6 食料            0.749   0.0604 12.4  9.81e-29",
     "crumbs": [
-      "<span class='chapter-number'>4</span>  <span class='chapter-title'>結果と考察</span>"
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>分析2</span>"
     ]
   },
   {
-    "objectID": "04_結果と考察.html#予測結果の可視化",
-    "href": "04_結果と考察.html#予測結果の可視化",
-    "title": "4  結果と考察",
-    "section": "4.3 予測結果の可視化",
-    "text": "4.3 予測結果の可視化\n図 4.1 にテストデータの先頭200件における実測値と予測値の比較を示す。\n\n\n\n\n\n\n\n\n図 4.1: 実測値と予測値の比較（テストデータ先頭200件）",
+    "objectID": "分析2.html#結果",
+    "href": "分析2.html#結果",
+    "title": "4  分析2",
+    "section": "4.3 結果",
+    "text": "4.3 結果\n月別要因を考慮した分析でも回帰係数とp値に大きな変化はなく、物価上昇率と家計支出額の増加率の正の関係が、単純な季節変動だけによって生じているわけではないと考えられる\n検定結果から、被服以外の項目は統計的に有意な生の関係が確認できる。\nこれらは生活に必要な支出であるため、価格が上昇しても購入や使用を大幅に減らすことが難しく、物価上昇が名目支出額の増加につながっている可能性が考えられる。\n衣服などの支出は購入時期や購入量を調整しやすく、物価上昇が必ずしも支出額の増加に直結しない可能性がある。",
     "crumbs": [
-      "<span class='chapter-number'>4</span>  <span class='chapter-title'>結果と考察</span>"
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>分析2</span>"
     ]
   },
   {
-    "objectID": "04_結果と考察.html#誤差分析",
-    "href": "04_結果と考察.html#誤差分析",
-    "title": "4  結果と考察",
-    "section": "4.4 誤差分析",
-    "text": "4.4 誤差分析\n\n\n\n\n\n\n\n\n図 4.2: 予測誤差の分布\n\n\n\n\n\n図 4.2 より、回帰木の誤差分布は線形回帰と比べて中心（誤差ゼロ付近）に集中しており、予測のばらつきが小さいことが確認できる。",
+    "objectID": "分析2.html#実質支出額を使った分析",
+    "href": "分析2.html#実質支出額を使った分析",
+    "title": "4  分析2",
+    "section": "4.4 実質支出額を使った分析",
+    "text": "4.4 実質支出額を使った分析\n名目支出額が増加していても、それが実際の消費量の増加を意味するとは限らない(食品価格が10％上昇し、支出額も10％増加した場合、購入数量が変化していなければ、実質的な消費は増加していない)\n-&gt;CPIを使用して物価変動の影響を取り除いた実質支出額を算出\n[ 実質支出額= ]\n\n\n\n  \n\n\n\n\n\n\n\n\n\n\n\n\nWarning: Removed 72 rows containing missing values or values outside the scale range\n(`geom_line()`).\n\n\n\n\n\n\n\n\n\n\n\n`geom_smooth()` using formula = 'y ~ x'\n\n\nWarning: Removed 72 rows containing non-finite outside the scale range\n(`stat_smooth()`).\n\n\nWarning: Removed 72 rows containing missing values or values outside the scale range\n(`geom_point()`).\n\n\n\n\n\n\n\n\n\n\n\n# A tibble: 6 × 7\n  項目         回帰係数 標準誤差    t値       p値 決定係数 データ数\n  &lt;chr&gt;           &lt;dbl&gt;    &lt;dbl&gt;  &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;    &lt;int&gt;\n1 光熱・水道     -0.117   0.0677 -1.72  0.0863     0.0193       308\n2 外食            1.10    0.863   1.27  0.204      0.0216       308\n3 教養娯楽       -0.279   0.240  -1.16  0.246      0.00888      308\n4 消費支出       -0.155   0.235  -0.658 0.511      0.00465      308\n5 被服及び履物   -0.371   0.384  -0.966 0.335      0.00351      308\n6 食料           -0.236   0.0586 -4.02  0.0000722  0.0850       308",
     "crumbs": [
-      "<span class='chapter-number'>4</span>  <span class='chapter-title'>結果と考察</span>"
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>分析2</span>"
     ]
   },
   {
-    "objectID": "04_結果と考察.html#変数重要度",
-    "href": "04_結果と考察.html#変数重要度",
-    "title": "4  結果と考察",
-    "section": "4.5 変数重要度",
-    "text": "4.5 変数重要度\n\n\n\n\n\n\n\n\n図 4.3: 回帰木の変数重要度\n\n\n\n\n\n図 4.3 より、hour（時間帯）と temperature（気温）が予測への寄与度が最も高い変数であることがわかる。",
+    "objectID": "分析2.html#結果-1",
+    "href": "分析2.html#結果-1",
+    "title": "4  分析2",
+    "section": "4.5 結果",
+    "text": "4.5 結果\n食料と光熱・水道は生活に必要な支出だが、名目支出額と実質支出額の間に差が生じている。物価上昇によって家計が支払う金額は増加しているものの、実質的な消費が同じように増加しているわけではない\n実質支出額の前年同月比について、外食や教養娯楽に2020年前後で変動があること、食料が0％付近を中心に変動しており、長期的に大きな実質支出の増加が続いているわけではないことなどを踏まえると、物価上昇だけでなく新型コロナウイルス感染症による生活様式や消費行動の変化も実質支出額に影響している可能性が考えられる\n回帰分析の結果から食料の実質支出と物価上昇には統計的に有意な負の相関があり物価上昇によって食料への実質的な支出が抑制されている可能性が考えられる。\nその他は統計的に有意ではない\n物価上昇は名目支出額を増加させる一方で、実質的な支出には異なる影響を与えている可能性が考えられる",
     "crumbs": [
-      "<span class='chapter-number'>4</span>  <span class='chapter-title'>結果と考察</span>"
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>分析2</span>"
     ]
   },
   {
-    "objectID": "04_結果と考察.html#曜日別精度",
-    "href": "04_結果と考察.html#曜日別精度",
-    "title": "4  結果と考察",
-    "section": "4.6 曜日別精度",
-    "text": "4.6 曜日別精度\n\nMAERMSE\n\n\n\n\n\n\n\n\n\n\n図 4.4: 曜日別 MAE（回帰木）\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n図 4.5: 曜日別 RMSE（回帰木）",
-    "crumbs": [
-      "<span class='chapter-number'>4</span>  <span class='chapter-title'>結果と考察</span>"
-    ]
-  },
-  {
-    "objectID": "04_結果と考察.html#考察",
-    "href": "04_結果と考察.html#考察",
-    "title": "4  結果と考察",
-    "section": "4.7 考察",
-    "text": "4.7 考察\n本章の分析結果から、以下の考察が得られる。\n\nモデル性能について\n回帰木は線形回帰と比較して全ての評価指標で優れた性能を示した（表 4.1）。これは、シェアサイクルの利用パターンが時間帯や気象条件と非線形な関係を持つためと考えられる。例えば、通勤時間帯（7-9時、17-19時）に利用数が集中するパターンは、線形モデルでは捉えにくい。\n\n\n影響要因について\n変数重要度分析（図 4.3）から、以下の知見が得られた。\n\n時間帯（hour） が最も重要な変数であり、シェアサイクルの利用は通勤・通学の移動パターンに強く依存している\n気温（temperature） が2番目に重要であり、気象条件がシェアサイクルの利用判断に大きく影響する。先行研究 (Eren2020?) の知見とも一致する\n降雨（is_rain） は利用数を大きく減少させる要因であり、需要予測において重要な変数である\n\n\n\n先行研究との比較\n(Fanaee2014?) が示したバイクシェアリングデータにおけるイベント検出の知見と同様に、気象条件と時間帯が利用パターンの主要な決定要因であることが確認された。また、(Singhvi2015?) が報告した NYC Citi Bike の予測事例と比較しても、非線形手法の有効性は同様の傾向を示している。",
-    "crumbs": [
-      "<span class='chapter-number'>4</span>  <span class='chapter-title'>結果と考察</span>"
-    ]
-  },
-  {
-    "objectID": "05_まとめ.html",
-    "href": "05_まとめ.html",
-    "title": "5  まとめ",
+    "objectID": "考察.html",
+    "href": "考察.html",
+    "title": "5  考察",
     "section": "",
-    "text": "5.1 研究成果の要約\n本研究では、東京都内のシェアサイクル利用数を予測するモデルの構築を行い、以下の成果を得た。",
+    "text": "6 結果と考察",
     "crumbs": [
-      "<span class='chapter-number'>5</span>  <span class='chapter-title'>まとめ</span>"
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>考察</span>"
     ]
   },
   {
-    "objectID": "05_まとめ.html#研究成果の要約",
-    "href": "05_まとめ.html#研究成果の要約",
-    "title": "5  まとめ",
+    "objectID": "考察.html#物価指数と家計支出額の推移",
+    "href": "考察.html#物価指数と家計支出額の推移",
+    "title": "5  考察",
+    "section": "6.1 物価指数と家計支出額の推移",
+    "text": "6.1 物価指数と家計支出額の推移\n\n\n\n費目\n結果・特徴\n回帰分析結果\n\n\n\n\n外食\n近年、CPIと名目支出額の両方が上昇\n正\n\n\n教養娯楽\nCPIは比較的緩やかだが、支出額の変動が大きい\n弱い正\n\n\n光熱・水道\n近年、CPIが大きく上昇\n正\n\n\n消費支出\n近年、CPIと支出額に上昇傾向\n弱い正\n\n\n食料\nCPIが大きく上昇し、名目支出額も近年増加\n正\n\n\n被服及び履物\nCPIは上昇傾向だが、支出額は長期的に減少\n関係が弱い\n\n\n\n結果から、物価上昇と家計支出額の関係は費目によって異なることが分かった\n特に食料や光熱・水道では、物価指数の上昇とともに名目支出額も増加\n一方、被服及び履物では、物価が上昇しているにもかかわらず支出額は減少傾向。回帰分析でも明確な関係が見られなかった\n・これは、食料や光熱費などの生活必需的な支出と、衣服などの購入時期や購入量を調整しやすい支出では、家計の対応が異なる可能性を示す",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>考察</span>"
+    ]
+  },
+  {
+    "objectID": "考察.html#月別要因季節性を考慮した分析",
+    "href": "考察.html#月別要因季節性を考慮した分析",
+    "title": "5  考察",
+    "section": "6.2 月別要因(季節性)を考慮した分析",
+    "text": "6.2 月別要因(季節性)を考慮した分析\n\n\n\nモデル\n回帰係数\np値\n\n\n\n\n月別要因なし\n0.749\n8.65 × 10⁻⁴⁵\n\n\n月別要因あり\n0.749\n1.74 × 10⁻⁴³\n\n\n\n月別要因を追加しても、回帰係数は0.749で変化しませず、またどちらのモデルでも非常に小さいp値となった。\n・このことから、食料については、物価上昇率と支出額の増加率の正の関係が、単純な季節変動だけによって生じているわけではない可能性が考えられる\nただし、前年同月比を使用した時点で季節性の一部は抑えられているため、月別要因の追加による変化が小さかった可能性もある",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>考察</span>"
+    ]
+  },
+  {
+    "objectID": "考察.html#実質支出額を使用した分析",
+    "href": "考察.html#実質支出額を使用した分析",
+    "title": "5  考察",
+    "section": "6.3 実質支出額を使用した分析",
+    "text": "6.3 実質支出額を使用した分析\n\n\n\n\n\n\n\n\n費目\n結果\n前年同月比の分析結果\n\n\n\n\n外食\n近年、名目支出額が実質支出額を上回る傾向\n2020年前後に大きな変動\n\n\n教養娯楽\n名目・実質ともに変動が大きい\n2020年前後に大きく減少し、その後回復\n\n\n光熱・水道\n名目支出額と実質支出額に差が見られる\nプラスとマイナスの変動が大きい\n\n\n消費支出\n近年、名目と実質の差が見られる\n0％付近を中心に変動\n\n\n食料\n名目支出額が上昇する一方、実質支出額は比較的横ばい\n0％付近を中心に変動し、継続的な大幅増加は見られなかった\n\n\n被服及び履物\n名目・実質ともに長期的な減少傾向\n2020年前後に大きな変動\n\n\n\n結果から、実質支出額は物価上昇だけでなく、消費者の行動や社会環境の変化にも影響されている可能性が考えられる。\n特に2020年前後の外食や教養娯楽の変動は、新型コロナウイルス感染症による外出・消費行動の変化が関係している可能性があり、、物価上昇の影響を考察する際には社会的な出来事も考慮する必要がある。\nまた散布図と回帰分析の結果から、食料のみ統計的に有意な負の関係が確認され、CPIの上昇率が高いときに実質支出額の増加率が低くなる傾向が見られることがわかった。 食料価格の上昇が実質的な食料支出の伸びを抑制している可能性を示している。\n・名目支出額の分析では食料や光熱・水道などで物価上昇率との正の関係が確認された一方、実質支出額の分析では、食料で有意な負の関係が確認されたことから、 物価上昇によって支払金額が増加していても、物価変動を取り除いた実質的な支出は同じように増加していない可能性がある\nただし実質支出額をCPIで割って作成し、その同じCPIの上昇率を説明変数に使用しているため負の関係には計算上の影響も含まれ、これをそのまま消費者が購入数量を減らした証拠と解釈することはできない。",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>考察</span>"
+    ]
+  },
+  {
+    "objectID": "考察.html#総合的な考察",
+    "href": "考察.html#総合的な考察",
+    "title": "5  考察",
+    "section": "6.4 総合的な考察",
+    "text": "6.4 総合的な考察\n「物価上昇は家計の消費支出にどのような影響を与えたのか？」 ー＞　物価上昇は家計の名目支出額を増加させる方向に関連している一方で、実質的な支出の変化は費目によって異なることが示唆された。特に食料では、物価上昇によって名目支出額が増加する一方、実質支出の伸びが抑制されている可能性が考えられる。\n物価上昇は家計全体に一様な影響を与えるのではなく、支出項目の性質によって異なる影響を与えていると考えられる。",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>考察</span>"
+    ]
+  },
+  {
+    "objectID": "考察.html#限界",
+    "href": "考察.html#限界",
+    "title": "5  考察",
+    "section": "6.5 限界",
+    "text": "6.5 限界\n・この研究は物価上昇と家計支出額の統計的な関連性を示すものであり、世帯所得の増減、賃金や雇用環境の変化、 商品の品質の変化、景気や消費者心理など説明できない要因もあるため因果関係を直接照明できたわけではない\n物価上昇とれ以外の要因による影響を完全に区別することはできない。\n・家計調査はすべての世帯の消費行動を完全に表しているわけではなく、今回の分析では二人以上世帯のデータを使用しているため単身世帯の消費行動は分析対象に含まれていない。\nまた、平均支出額を使用しているため世帯ごとの違いも十分に把握できず、概要で示した世帯ごとの所得の低い世帯と高い世帯などの世帯ごとの違いも十分に把握できなかった\n・実質支出額は実際の購入数量そのものではなく、食料への実質支出額が減少した場合でも、必ずしも購入数量が減少したとは限らない。 (より安価な商品に変更した、購入する食品の種類を変更した、商品の品質や内容量が変化した といった消費行動の変化など)",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>考察</span>"
+    ]
+  },
+  {
+    "objectID": "考察.html#今後の課題",
+    "href": "考察.html#今後の課題",
+    "title": "5  考察",
+    "section": "6.6 今後の課題",
+    "text": "6.6 今後の課題\n所得や賃金、為替相場、エネルギー価格などの変数を追加した分析や、所得階層別の比較を行うことで、物価上昇が家計に与える影響をより詳細に検証する必要がある\nまた、2020年以降や2022年以降など、経済環境が大きく変化した時期に分けて分析することで、物価上昇局面における家計の消費行動の特徴を明らかにできると考えられる",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>考察</span>"
+    ]
+  },
+  {
+    "objectID": "参考.html",
+    "href": "参考.html",
+    "title": "6  参考",
     "section": "",
-    "text": "データの特性把握： シェアサイクルの利用数は気温・降雨・曜日・時間帯によって大きく変動することを確認した。特に気温との正の相関と、降雨時の利用数減少が顕著であった。\n予測モデルの構築と比較： 線形回帰と回帰木（rpart）の2手法でモデルを構築し、回帰木が全ての評価指標で優れた精度を示した。回帰木のRMSEは線形回帰と比較して改善が得られた。\n影響要因の特定： 変数重要度分析により、時間帯（hour）と気温（temperature）が利用数の予測に最も寄与する変数であることを明らかにした。",
+    "text": "参考\nCiNii Reseach\ne-stat\n\n\n協力\nchat gpt",
     "crumbs": [
-      "<span class='chapter-number'>5</span>  <span class='chapter-title'>まとめ</span>"
-    ]
-  },
-  {
-    "objectID": "05_まとめ.html#研究の限界",
-    "href": "05_まとめ.html#研究の限界",
-    "title": "5  まとめ",
-    "section": "5.2 研究の限界",
-    "text": "5.2 研究の限界\n本研究には以下の限界がある。\n\n合成データの使用： 本テンプレートでは分析手法の実演を目的として合成データを使用している。実際の研究では、自治体やサービス事業者が公開する実データを用いる必要がある。\n空間的要因の未考慮： ステーションの立地（駅からの距離、オフィス街かどうか等）を変数に含めていない。\nモデルの単純さ： 回帰木の剪定パラメータのチューニングを最小限に留めており、ランダムフォレストや勾配ブースティング等のアンサンブル手法で精度向上の余地がある。",
-    "crumbs": [
-      "<span class='chapter-number'>5</span>  <span class='chapter-title'>まとめ</span>"
-    ]
-  },
-  {
-    "objectID": "05_まとめ.html#今後の課題",
-    "href": "05_まとめ.html#今後の課題",
-    "title": "5  まとめ",
-    "section": "5.3 今後の課題",
-    "text": "5.3 今後の課題\n\n実データ（自治体オープンデータ等）を用いた分析の実施\nステーション別の利用予測モデルの構築\nランダムフォレストや勾配ブースティング等の高度な手法との比較\nリアルタイム予測システムのプロトタイプ開発\n需要予測に基づく最適な自転車再配置アルゴリズムの検討",
-    "crumbs": [
-      "<span class='chapter-number'>5</span>  <span class='chapter-title'>まとめ</span>"
-    ]
-  },
-  {
-    "objectID": "05_まとめ.html#謝辞",
-    "href": "05_まとめ.html#謝辞",
-    "title": "5  まとめ",
-    "section": "5.4 謝辞",
-    "text": "5.4 謝辞\n本研究を進めるにあたり、丁寧なご指導をいただいた竹田恒先生に深く感謝いたします。また、データサイエンスコースの同期の皆さんとの議論は、研究の方向性を考える上で大変参考になりました。",
-    "crumbs": [
-      "<span class='chapter-number'>5</span>  <span class='chapter-title'>まとめ</span>"
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>参考</span>"
     ]
   }
 ]
