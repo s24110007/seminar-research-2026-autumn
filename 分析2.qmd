@@ -10,6 +10,7 @@ df_yoy <- readRDS("dfyoy.rds")
 
 ## 月別要因を考慮した分析
 ```{r}
+#| warning: false
 library(tidyverse)
 library(lubridate)
 library(lmtest)
@@ -66,6 +67,7 @@ season_result <- df_yoy %>%
   ungroup()
 ```
 ```{r}
+#| warning: false
 # 月別要因なし
 model_before <- lm(
   支出前年比 ~ CPI前年比,
@@ -176,11 +178,11 @@ print(hac_result)
 
 ->CPIを使用して物価変動の影響を取り除いた実質支出額を算出
 
-\[
-実質支出額=\frac{名目支出額}{CPI}\times100
-\]
+
+![実質支出額](スクリーンショット 2026-12-04 130803.png)
 
 ```{r}
+#| warning: false
 library(tidyverse)
 library(lubridate)
 
@@ -240,6 +242,7 @@ df_compare %>%
 ```
 
 ```{r}
+#| warning: false
 df_real <- df_real %>%
   group_by(項目) %>%
   arrange(年月, .by_group = TRUE) %>%
@@ -269,6 +272,7 @@ ggplot(
 ```
 
 ```{r}
+#| warning: false
 # 実質支出前年比とCPI前年比を結合
 df_real <- df_real %>%
   group_by(項目) %>%
@@ -302,6 +306,7 @@ ggplot(
 ```
 
 ```{r}
+#| warning: false
 library(broom)
 library(lmtest)
 library(sandwich)

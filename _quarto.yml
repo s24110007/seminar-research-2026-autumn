@@ -7,7 +7,7 @@ project:
 
 book:
   title: "物価上昇と日本の家計の消費支出に関する研究"
-  author: "東京国際大学 商学部 <br>データサイエンスコース<br>東国 花子"
+  author: "東京国際大学 商学部 <br>データサイエンスコース<br>大山 翔"
   date: today
   chapters:
     - index.qmd
